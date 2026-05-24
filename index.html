@@ -1,0 +1,542 @@
+from IPython.display import HTML, display
+
+web = """
+
+<style>
+
+body{
+margin:0;
+overflow:hidden;
+font-family:Arial;
+background:linear-gradient(to bottom,#2b001f,#4a0033,#73004d);
+display:flex;
+justify-content:center;
+align-items:center;
+height:100vh;
+color:white;
+}
+
+canvas{
+position:fixed;
+top:0;
+left:0;
+z-index:-1;
+}
+
+.phone{
+
+width:100vw;
+height:100vh;
+
+background:rgba(255,255,255,0.05);
+
+backdrop-filter:blur(15px);
+
+overflow:hidden;
+
+position:relative;
+
+}
+
+/* HEADER */
+
+.header{
+
+text-align:center;
+
+padding:25px;
+
+font-size:55px;
+
+font-weight:bold;
+
+color:#ffb3d9;
+
+text-shadow:0 0 20px hotpink;
+
+animation:glow 2s infinite alternate;
+
+}
+
+@keyframes glow{
+
+from{
+text-shadow:0 0 10px hotpink;
+}
+
+to{
+text-shadow:0 0 30px #ff80bf;
+}
+
+}
+
+/* SCORE */
+
+.score{
+
+text-align:center;
+
+font-size:30px;
+
+color:#ffd6eb;
+
+margin-top:-10px;
+
+}
+
+/* GAME AREA */
+
+.game{
+
+position:relative;
+
+width:100%;
+height:65vh;
+
+overflow:hidden;
+
+margin-top:20px;
+
+}
+
+/* HEART */
+
+.heart{
+
+position:absolute;
+
+font-size:55px;
+
+cursor:pointer;
+
+animation:fall linear forwards;
+
+user-select:none;
+
+}
+
+@keyframes fall{
+
+from{
+transform:translateY(-100px);
+}
+
+to{
+transform:translateY(100vh);
+}
+
+}
+
+/* MESSAGE */
+
+.message{
+
+width:60%;
+
+margin:auto;
+
+margin-top:20px;
+
+padding:25px;
+
+border-radius:30px;
+
+background:rgba(255,255,255,0.08);
+
+text-align:center;
+
+font-size:24px;
+
+color:#ffe6f2;
+
+box-shadow:0 0 20px rgba(255,255,255,0.08);
+
+}
+
+/* BUTTON */
+
+button{
+
+margin-top:20px;
+
+padding:18px 35px;
+
+border:none;
+
+border-radius:25px;
+
+background:#ff4da6;
+
+color:white;
+
+font-size:24px;
+
+cursor:pointer;
+
+box-shadow:0 0 25px hotpink;
+
+transition:0.3s;
+
+}
+
+button:hover{
+
+transform:scale(1.08);
+
+}
+
+/* POPUP */
+
+.popup{
+
+position:absolute;
+
+top:50%;
+left:50%;
+
+transform:translate(-50%,-50%);
+
+width:420px;
+
+padding:35px;
+
+background:#5c003d;
+
+border-radius:30px;
+
+display:none;
+
+z-index:10;
+
+text-align:center;
+
+box-shadow:0 0 40px hotpink;
+
+animation:show 0.5s;
+
+font-size:22px;
+
+}
+
+@keyframes show{
+
+from{
+opacity:0;
+transform:translate(-50%,-40%);
+}
+
+to{
+opacity:1;
+transform:translate(-50%,-50%);
+}
+
+}
+
+/* FLOAT */
+
+.float{
+
+position:absolute;
+
+font-size:35px;
+
+animation:up 4s linear infinite;
+
+opacity:0.8;
+
+}
+
+@keyframes up{
+
+0%{
+transform:translateY(0px);
+opacity:0;
+}
+
+50%{
+opacity:1;
+}
+
+100%{
+transform:translateY(-100px);
+opacity:0;
+}
+
+}
+
+</style>
+
+<canvas id="bg"></canvas>
+
+<div class="phone">
+
+<div class="header">
+💖 Catch The Love 💖
+</div>
+
+<div class="score">
+Score: <span id="score">0</span>
+</div>
+
+<div class="game" id="game"></div>
+
+<div class="message">
+
+Tangkap semua hati lucu sebelum waktunya habis 🎀✨
+
+<div style="text-align:center;">
+
+<button onclick="startGame()">
+START GAME
+</button>
+
+</div>
+
+</div>
+
+<!-- POPUP -->
+
+<div class="popup" id="popup">
+
+<h2>🌸 Secret Message</h2>
+
+<p style="line-height:1.8;">
+
+maafin akuu yaa kalau emang sekurang ituu buat kamuu.
+maafin juga yah kamu harus dapet cewe yang punya masalalu 🥺<br><br>
+
+akuu tau kok kamu emang bisa nerimanya tapi itu pasti berat banget kan sayangg.<br><br>
+
+engga papaa aku yang justru minta maaf karena engga sebanding sama kamu sayangg dan selalu bikin kamu ngrasa kurang 💔<br><br>
+
+tapii akuu sesayang itu sama kamuu sayang.
+bisa dibilang lebih dari masalalu aku 🌷<br><br>
+
+kalau emang engga kelihatan engga papa kokk sayangg,
+kalau kamu masih ngerasa akuu kurang cukupp nantii aku bakal tetep usahain 💖<br><br>
+
+aku engga akan pernah cape buat usahain kamuu sayanggku.<br><br>
+
+loveyouu cher sayang✨
+
+</p>
+
+<button onclick="closePopup()">
+Close
+</button>
+
+</div>
+
+<!-- FLOAT -->
+
+<div class="float"
+style="left:5%;top:20%;">
+💖
+</div>
+
+<div class="float"
+style="left:80%;top:25%;animation-delay:1s;">
+✨
+</div>
+
+<div class="float"
+style="left:20%;top:70%;animation-delay:2s;">
+🌸
+</div>
+
+<div class="float"
+style="left:70%;top:80%;animation-delay:3s;">
+🎀
+</div>
+
+</div>
+
+<script>
+
+const game =
+document.getElementById("game");
+
+const scoreText =
+document.getElementById("score");
+
+let score = 0;
+
+let playing = false;
+
+// =====================
+// START GAME
+// =====================
+
+function startGame(){
+
+if(playing) return;
+
+playing = true;
+
+score = 0;
+
+scoreText.innerHTML = score;
+
+let duration = 20000;
+
+let spawn = setInterval(createHeart,350);
+
+setTimeout(()=>{
+
+clearInterval(spawn);
+
+playing = false;
+
+showPopup();
+
+},duration);
+
+}
+
+// =====================
+// CREATE HEART
+// =====================
+
+function createHeart(){
+
+const heart =
+document.createElement("div");
+
+heart.classList.add("heart");
+
+const emojis =
+["💖","💕","💗","🌸","✨","🎀","💘","🩷"];
+
+heart.innerHTML =
+emojis[
+Math.floor(Math.random()*emojis.length)
+];
+
+heart.style.left =
+Math.random()*(window.innerWidth-80) + "px";
+
+heart.style.animationDuration =
+(3 + Math.random()*3) + "s";
+
+game.appendChild(heart);
+
+// CLICK
+
+heart.onclick = ()=>{
+
+score += 10;
+
+scoreText.innerHTML = score;
+
+heart.style.transform = "scale(1.5)";
+
+heart.remove();
+
+};
+
+// REMOVE
+
+setTimeout(()=>{
+
+heart.remove();
+
+},6000);
+
+}
+
+// =====================
+// POPUP
+// =====================
+
+function showPopup(){
+
+document.getElementById("popup")
+.style.display = "block";
+
+}
+
+function closePopup(){
+
+document.getElementById("popup")
+.style.display = "none";
+
+}
+
+// =====================
+// BACKGROUND
+// =====================
+
+const canvas =
+document.getElementById("bg");
+
+const ctx =
+canvas.getContext("2d");
+
+canvas.width =
+window.innerWidth;
+
+canvas.height =
+window.innerHeight;
+
+let stars = [];
+
+for(let i=0;i<200;i++){
+
+stars.push({
+
+x:Math.random()*canvas.width,
+y:Math.random()*canvas.height,
+r:Math.random()*3,
+s:Math.random()*1.5
+
+});
+
+}
+
+function draw(){
+
+ctx.clearRect(
+0,
+0,
+canvas.width,
+canvas.height
+);
+
+stars.forEach(star=>{
+
+ctx.beginPath();
+
+ctx.arc(
+star.x,
+star.y,
+star.r,
+0,
+Math.PI*2
+);
+
+ctx.fillStyle =
+"rgba(255,182,193,0.8)";
+
+ctx.fill();
+
+star.y += star.s;
+
+if(star.y > canvas.height){
+
+star.y = 0;
+
+}
+
+});
+
+requestAnimationFrame(draw);
+
+}
+
+draw();
+
+</script>
+
+"""
+
+display(HTML(web))
